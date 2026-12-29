@@ -1,0 +1,29 @@
+[project]
+name = "cadsketch"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Fayash30", email = "mohamedfayash35@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.170.1",
+    "google-genai>=3.12.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.5",
+    "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+cadsketch = "cadsketch:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
