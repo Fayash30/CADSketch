@@ -214,6 +214,14 @@ function renderDrawing(drawing) {
         `${drawing.entities.length} entities | ${drawing.unit}`;
 
     setStatus("Drawing rendered successfully.");
+    try {
+    localStorage.setItem(
+        "cadsketch-drawing",
+        JSON.stringify(drawing)
+    );
+    } catch {
+        // Rendering still works if storage is unavailable.
+    }
 }
 
 
@@ -289,4 +297,22 @@ document.getElementById("render-btn")
 document.getElementById("sample-btn")
     .addEventListener("click", loadSample);
 
-loadSample();
+async function initialize() {
+    try {
+        const saved = localStorage.getItem(
+            "cadsketch-drawing"
+        );
+
+        if (saved) {
+            jsonInput.value = saved;
+            await renderFromInput();
+            return;
+        }
+    } catch {
+        // Fall back to sample drawing.
+    }
+
+    await loadSample();
+}
+
+initialize();

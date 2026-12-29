@@ -5,7 +5,17 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from cadsketch.app.schemas import Drawing
+from fastapi import HTTPException
 
+from pydantic import ValidationError
+
+from cadsketch.app.schemas import (
+    ToolRequest,
+    ToolResponse,
+    ToolTrace
+)
+
+from cadsketch.app.tools import execute_tool
 
 STATIC_DIR = (
     Path(__file__).resolve().parent.parent / "static"
@@ -74,4 +84,44 @@ def sample_drawing():
                 "radius": 500
             }
         ]
+    )
+
+@app.post("/api/tools/execute", response_model=ToolResponse)
+def run_tools(request: ToolRequest):
+
+    entities = []
+    trace = []
+
+    for call in request.calls:
+
+        try:
+            output = execute_tool(
+                call.name,
+                call.arguments
+            )
+
+            entities.append(output)
+
+            trace.append(
+                ToolTrace(
+                    name=call.name,
+                    arguments=call.arguments,
+                    output=output
+                )
+            )
+
+        except (TypeError, ValueError, ValidationError) as error:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Tool {call.name} failed: {error}"
+            ) from error
+
+    drawing = Drawing(
+        title=request.title,
+        entities=entities
+    )
+
+    return ToolResponse(
+        drawing=drawing,
+        trace=trace
     )

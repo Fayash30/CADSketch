@@ -75,3 +75,31 @@ class Drawing(BaseModel):
         min_length=1,
         max_length=500
     )
+
+class ToolCall(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    arguments: dict
+
+
+class ToolRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = "Generated Drawing"
+
+    calls: list[ToolCall] = Field(
+        min_length=1,
+        max_length=500
+    )
+
+
+class ToolTrace(BaseModel):
+    name: str
+    arguments: dict
+    output: GeometryEntity
+
+
+class ToolResponse(BaseModel):
+    drawing: Drawing
+    trace: list[ToolTrace]
