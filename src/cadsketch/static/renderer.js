@@ -41,7 +41,7 @@ function drawText(x, y, content, fontSize, centered = false) {
 }
 
 
-function renderEntity(entity, fontSize) {
+function renderEntity(entity, fontSize, entities = []) {
     const style = {
         stroke: "#60a5fa",
         "stroke-width": 2,
@@ -65,14 +65,42 @@ function renderEntity(entity, fontSize) {
             svg.appendChild(rect);
 
             if (entity.label) {
-                drawText(
-                    entity.x + entity.width / 2,
-                    entity.y + entity.height / 2,
-                    entity.label,
-                    fontSize,
-                    true
-                );
-            }
+
+    const containsRectangle = entities.some(other =>
+
+        other !== entity &&
+
+        other.type === "rectangle" &&
+
+        other.x >= entity.x &&
+        other.y >= entity.y &&
+
+        other.x + other.width <=
+            entity.x + entity.width &&
+
+        other.y + other.height <=
+            entity.y + entity.height &&
+
+        (
+            other.width < entity.width ||
+            other.height < entity.height
+        )
+    );
+
+    const labelX = entity.x + entity.width / 2;
+
+    const labelY = containsRectangle
+        ? entity.y + fontSize * 1.5
+        : entity.y + entity.height / 2;
+
+    drawText(
+        labelX,
+        labelY,
+        entity.label,
+        fontSize,
+        true
+    );
+}
 
             break;
         }
@@ -230,7 +258,7 @@ function renderDrawing(drawing) {
             continue;
         }
 
-        renderEntity(entity, fontSize);
+        renderEntity(entity, fontSize, drawing.entities);
     }
 
     // Include actual rendered text and geometry.

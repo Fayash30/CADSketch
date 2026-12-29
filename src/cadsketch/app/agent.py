@@ -26,20 +26,22 @@ Rules:
 - Do not create overlapping text labels.
 - Produce a conceptual drawing, not a construction-ready plan.
 - Do not return SVG code or an image.
-
 - Rectangle labels are automatically displayed at the
   centre of their rectangles.
-
 - Never use create_text to duplicate a label already
   assigned to a rectangle.
-
 - Use create_text only for additional standalone
   annotations.
-
 - Adjacent rooms should share an edge unless the user
   explicitly requests a gap.
-
 - Follow explicitly requested room dimensions exactly.
+- Furniture must not intersect other furniture.
+- When arranging chairs around a table, calculate the
+  table boundaries using its position and dimensions.
+- Place chair centres outside these boundaries, accounting
+  for chair radius and clearance.
+- Verify that circular chairs do not overlap each other.
+- Prefer symmetrical arrangements when appropriate.
 """
 
 
@@ -111,6 +113,36 @@ TOOL_DECLARATIONS = [
     )
 ]
 
+SCENE_GROUPS = {
+    "rectangles": "create_rectangle",
+    "lines": "create_line",
+    "circles": "create_circle",
+    "texts": "create_text"
+}
+
+SCENE_TOOL = {
+    "type": "function",
+    "name": "create_scene",
+    "description": (
+        "Generate the complete drawing containing "
+        "all requested geometry entities."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            group: {
+                "type": "array",
+                "items": next(
+                    declaration["parameters"]
+                    for declaration in TOOL_DECLARATIONS
+                    if declaration["name"] == tool_name
+                )
+            }
+            for group, tool_name in SCENE_GROUPS.items()
+        },
+        "required": list(SCENE_GROUPS.keys())
+    }
+}
 
 def plan_drawing(prompt: str) -> ToolRequest:
 
@@ -133,7 +165,7 @@ def plan_drawing(prompt: str) -> ToolRequest:
                 f"User request:\n{prompt}"
             ),
 
-            tools=TOOL_DECLARATIONS,
+            tools=[SCENE_TOOL],
 
             generation_config={
                 "tool_choice": "any"
@@ -146,14 +178,29 @@ def plan_drawing(prompt: str) -> ToolRequest:
 
     for step in interaction.steps:
 
-        if step.type == "function_call":
+        if step.type != "function_call":
+            continue
 
-            calls.append(
-                ToolCall(
-                    name=step.name,
-                    arguments=dict(step.arguments or {})
+        if step.name != "create_scene":
+            raise ValueError("Unexpected scene tool.")
+
+        scene = dict(step.arguments or {})
+
+        for group, tool_name in SCENE_GROUPS.items():
+
+            if group not in scene:
+                raise ValueError(
+                    f"Missing geometry group: {group}"
                 )
-            )
+
+            for arguments in scene[group]:
+
+                calls.append(
+                    ToolCall(
+                        name=tool_name,
+                        arguments=arguments
+                    )
+                )
 
     if not calls:
         raise ValueError(
