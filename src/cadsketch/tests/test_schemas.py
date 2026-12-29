@@ -2,7 +2,7 @@ import pytest
 
 from pydantic import ValidationError
 
-from src.cadsketch.app.schemas import Drawing, Rectangle
+from cadsketch.app.schemas import Drawing, Rectangle
 
 
 def test_valid_rectangle():

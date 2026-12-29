@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CADSketch</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>CADSketch</h1>
+        <p>Structured Geometry Visualizer</p>
+    </header>
+
+    <main class="workspace">
+
+        <section class="panel input-panel">
+            <h2>Tool Output</h2>
+
+            <textarea
+                id="json-input"
+                spellcheck="false"
+                placeholder="Paste drawing JSON here..."
+            ></textarea>
+
+            <div class="actions">
+                <button id="sample-btn">
+                    Load Sample
+                </button>
+
+                <button id="render-btn" class="primary">
+                    Render Drawing
+                </button>
+            </div>
+
+            <p id="status" role="status"></p>
+        </section>
+
+        <section class="panel drawing-panel">
+
+            <div class="drawing-header">
+                <h2 id="drawing-title">Drawing Preview</h2>
+                <span id="drawing-info"></span>
+            </div>
+
+            <div class="canvas">
+                <svg
+                    id="drawing"
+                    xmlns="http://www.w3.org/2000/svg"
+                    preserveAspectRatio="xMidYMid meet"
+                ></svg>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="/static/renderer.js"></script>
+
+</body>
+</html>

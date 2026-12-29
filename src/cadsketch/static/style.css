@@ -1,0 +1,148 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: #e2e8f0;
+    background: #0f172a;
+}
+
+header {
+    padding: 20px 28px;
+    border-bottom: 1px solid #334155;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+header p {
+    margin: 6px 0 0;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) 2fr;
+    gap: 18px;
+    padding: 24px;
+}
+
+.panel {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 18px;
+    min-width: 0;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 17px;
+}
+
+textarea {
+    width: 100%;
+    height: 450px;
+    padding: 12px;
+    resize: vertical;
+
+    background: #0f172a;
+    color: #e2e8f0;
+
+    border: 1px solid #475569;
+    border-radius: 6px;
+
+    font: 13px monospace;
+    line-height: 1.5;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+button {
+    padding: 10px 14px;
+    background: #334155;
+    color: white;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #475569;
+}
+
+button.primary {
+    background: #2563eb;
+}
+
+button.primary:hover {
+    background: #1d4ed8;
+}
+
+.drawing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#drawing-info {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.canvas {
+    height: 500px;
+    overflow: hidden;
+    background: #0b1220;
+    border: 1px solid #334155;
+    border-radius: 6px;
+
+    background-image:
+        linear-gradient(#1e293b 1px, transparent 1px),
+        linear-gradient(
+            90deg,
+            #1e293b 1px,
+            transparent 1px
+        );
+
+    background-size: 25px 25px;
+}
+
+#drawing {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+#status {
+    color: #4ade80;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+#status.error {
+    color: #f87171;
+}
+
+@media (max-width: 800px) {
+    .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px;
+    }
+
+    textarea {
+        height: 280px;
+    }
+}
