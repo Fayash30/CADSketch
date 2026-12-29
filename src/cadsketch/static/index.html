@@ -21,7 +21,23 @@
 
         <section class="panel input-panel">
             <h2>Tool Output</h2>
+            <h2>AI Drawing Generator</h2>
 
+<textarea
+    id="prompt-input"
+    placeholder="Describe the drawing you want..."
+></textarea>
+
+<button id="generate-btn" class="primary">
+    Generate Drawing
+</button>
+
+<details id="trace-panel">
+    <summary>Tool Execution Trace</summary>
+    <pre id="tool-trace">No tools executed yet.</pre>
+</details>
+
+<hr>
             <textarea
                 id="json-input"
                 spellcheck="false"

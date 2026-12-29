@@ -103,3 +103,11 @@ class ToolTrace(BaseModel):
 class ToolResponse(BaseModel):
     drawing: Drawing
     trace: list[ToolTrace]
+
+class GenerateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    prompt: str = Field(
+        min_length=3,
+        max_length=3000
+    )

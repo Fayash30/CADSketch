@@ -1,5 +1,8 @@
 from pathlib import Path
+import logging
 
+from cadsketch.app.agent import plan_drawing
+from cadsketch.app.schemas import GenerateRequest
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -25,6 +28,36 @@ app = FastAPI(
     title="CADSketch",
     version="0.1.0"
 )
+
+logger = logging.getLogger(__name__)
+
+
+@app.post("/api/generate", response_model=ToolResponse)
+def generate_drawing(request: GenerateRequest):
+
+    try:
+        tool_request = plan_drawing(request.prompt)
+
+        return run_tools(tool_request)
+
+    except RuntimeError as error:
+        logger.exception("Generation configuration failed")
+
+        raise HTTPException(
+            status_code=503,
+            detail="AI generation is unavailable."
+        ) from error
+
+    except Exception as error:
+        logger.exception("Drawing generation failed")
+
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "AI drawing generation failed. "
+                "Try a simpler prompt or render JSON manually."
+            )
+        ) from error
 
 app.mount(
     "/static",

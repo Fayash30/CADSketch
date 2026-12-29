@@ -6,7 +6,13 @@ const status = document.getElementById("status");
 
 const drawingTitle = document.getElementById("drawing-title");
 const drawingInfo = document.getElementById("drawing-info");
+const promptInput = document.getElementById("prompt-input");
 
+const generateButton =
+    document.getElementById("generate-btn");
+
+const toolTrace =
+    document.getElementById("tool-trace");
 
 function createSVGElement(tag, attributes = {}) {
     const element = document.createElementNS(SVG_NS, tag);
@@ -179,6 +185,33 @@ function calculateBounds(entities) {
     };
 }
 
+function isRedundantLabel(entity, entities) {
+
+    if (entity.type !== "text") {
+        return false;
+    }
+
+    const normalize = text =>
+        text.trim().toLowerCase().replace(/\s+/g, " ");
+
+    return entities.some(room =>
+
+        room.type === "rectangle" &&
+
+        room.label &&
+
+        normalize(room.label) ===
+        normalize(entity.content) &&
+
+        entity.x >= room.x &&
+
+        entity.x <= room.x + room.width &&
+
+        entity.y >= room.y &&
+
+        entity.y <= room.y + room.height
+    );
+}
 
 function renderDrawing(drawing) {
 
@@ -191,9 +224,14 @@ function renderDrawing(drawing) {
         bounds.height
     ) * 0.025;
 
-    for (const entity of drawing.entities) {
-        renderEntity(entity, fontSize);
+for (const entity of drawing.entities) {
+
+    if (isRedundantLabel(entity, drawing.entities)) {
+        continue;
     }
+
+    renderEntity(entity, fontSize);
+}
 
     // Include actual rendered text and geometry.
     const box = svg.getBBox();
@@ -235,7 +273,7 @@ function setStatus(message, isError = false) {
 async function renderFromInput() {
 
     try {
-
+        toolTrace.textContent = "No AI tools executed for this drawing.";
         const drawing = JSON.parse(jsonInput.value);
 
         const response = await fetch("/api/validate", {
@@ -272,7 +310,7 @@ async function renderFromInput() {
 async function loadSample() {
 
     try {
-
+        toolTrace.textContent = "No AI tools executed for this drawing.";
         const response = await fetch("/api/sample");
 
         if (!response.ok) {
@@ -316,3 +354,76 @@ async function initialize() {
 }
 
 initialize();
+
+async function generateFromPrompt() {
+
+    const prompt = promptInput.value.trim();
+
+    if (!prompt) {
+        setStatus("Please enter a drawing prompt.", true);
+        return;
+    }
+
+    generateButton.disabled = true;
+    generateButton.textContent = "Generating...";
+
+    toolTrace.textContent = "Waiting for tool output...";
+
+    setStatus("Planning drawing and executing tools...");
+
+    try {
+
+        const response = await fetch("/api/generate", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({ prompt })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            const message =
+                typeof result.detail === "string"
+                    ? result.detail
+                    : "Generation failed.";
+
+            throw new Error(message);
+        }
+
+        jsonInput.value = JSON.stringify(
+            result.drawing,
+            null,
+            2
+        );
+
+        renderDrawing(result.drawing);
+
+        toolTrace.textContent = JSON.stringify(
+            result.trace,
+            null,
+            2
+        );
+
+    } catch (error) {
+
+        toolTrace.textContent = "No successful generation.";
+
+        setStatus(error.message, true);
+
+    } finally {
+
+        generateButton.disabled = false;
+        generateButton.textContent = "Generate Drawing";
+    }
+}
+
+
+generateButton.addEventListener(
+    "click",
+    generateFromPrompt
+);

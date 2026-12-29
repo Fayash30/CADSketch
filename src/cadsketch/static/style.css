@@ -146,3 +146,44 @@ button.primary:hover {
         height: 280px;
     }
 }
+
+#prompt-input {
+    height: 110px;
+    margin-bottom: 10px;
+}
+
+#generate-btn {
+    width: 100%;
+}
+
+#trace-panel {
+    margin-top: 14px;
+    font-size: 13px;
+}
+
+#trace-panel summary {
+    cursor: pointer;
+    color: #94a3b8;
+}
+
+#tool-trace {
+    max-height: 220px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 12px;
+    background: #0f172a;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #334155;
+    margin: 20px 0;
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
