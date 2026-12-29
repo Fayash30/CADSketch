@@ -7,7 +7,7 @@ const status = document.getElementById("status");
 const drawingTitle = document.getElementById("drawing-title");
 const drawingInfo = document.getElementById("drawing-info");
 const promptInput = document.getElementById("prompt-input");
-
+let currentDrawing = null;
 const generateButton =
     document.getElementById("generate-btn");
 
@@ -224,14 +224,14 @@ function renderDrawing(drawing) {
         bounds.height
     ) * 0.025;
 
-for (const entity of drawing.entities) {
+    for (const entity of drawing.entities) {
 
-    if (isRedundantLabel(entity, drawing.entities)) {
-        continue;
+        if (isRedundantLabel(entity, drawing.entities)) {
+            continue;
+        }
+
+        renderEntity(entity, fontSize);
     }
-
-    renderEntity(entity, fontSize);
-}
 
     // Include actual rendered text and geometry.
     const box = svg.getBBox();
@@ -260,7 +260,87 @@ for (const entity of drawing.entities) {
     } catch {
         // Rendering still works if storage is unavailable.
     }
+    currentDrawing = drawing;
 }
+
+function downloadFile(content, filename, mimeType) {
+
+    const blob = new Blob(
+        [content],
+        { type: mimeType }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
+function exportJSON() {
+
+    if (!currentDrawing) {
+        setStatus("No drawing available.", true);
+        return;
+    }
+
+    downloadFile(
+        JSON.stringify(currentDrawing, null, 2),
+        "cadsketch-drawing.json",
+        "application/json"
+    );
+}
+
+
+function exportSVG() {
+
+    if (!currentDrawing) {
+        setStatus("No drawing available.", true);
+        return;
+    }
+
+    const exportedSVG = svg.cloneNode(true);
+
+    exportedSVG.setAttribute("width", "1200");
+    exportedSVG.setAttribute("height", "800");
+
+    const background = createSVGElement("rect", {
+        x: svg.viewBox.baseVal.x,
+        y: svg.viewBox.baseVal.y,
+        width: svg.viewBox.baseVal.width,
+        height: svg.viewBox.baseVal.height,
+        fill: "#0b1220"
+    });
+
+    exportedSVG.prepend(background);
+
+    const serializer = new XMLSerializer();
+
+    const content = serializer.serializeToString(
+        exportedSVG
+    );
+
+    downloadFile(
+        content,
+        "cadsketch-drawing.svg",
+        "image/svg+xml"
+    );
+}
+
+
+document.getElementById("export-svg")
+    .addEventListener("click", exportSVG);
+
+document.getElementById("export-json")
+    .addEventListener("click", exportJSON);
 
 
 function setStatus(message, isError = false) {
